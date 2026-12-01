@@ -34,7 +34,7 @@
   const catAt = {};
   function loadCatalog(kind, force) {
     if (cat[kind] && !force) return Promise.resolve(cat[kind]);
-    const live = GEN + '/' + kind + '/models', snap = 'models-' + kind + '.json?v=9';
+    const live = GEN + '/' + kind + '/models', snap = 'models-' + kind + '.json?v=10';
     return fetchJson(live).then((l) => { catAt[kind] = { at: Date.now(), source: 'live' }; return l; }, () => fetchJson(snap).then((l) => { catAt[kind] = { at: Date.now(), source: 'snapshot' }; return l; })).then((l) => { cat[kind] = (l || []).filter((m) => m && m.name && !(m.health && m.health.status === 'down')); return cat[kind]; });
   }
   function healthRank(m) { const h = m.health && m.health.status; return h === 'healthy' ? 1 : (!h || h === 'unknown') ? 2 : 3; }
