@@ -250,6 +250,7 @@
         <label class="mini-field">Sort <select id="mo-sort"><option value="price">Price</option><option value="name">Name</option><option value="newest">Newest</option><option value="health">Health</option></select></label>
         <label class="mini-field">Provider <select id="mo-pub"><option value="">All</option></select></label>
         <label class="check"><input type="checkbox" id="mo-free" /> Quest-pollen OK only</label>
+        <button type="button" id="mo-refresh" class="btn small ghost" title="Reload the live model list">↻ Refresh</button>
       </div>
       <p id="mo-status" class="muted small"></p>
       <div id="mo-list" class="list"></div>
@@ -317,7 +318,7 @@
       <details><summary>Classic says it's busy.</summary><p>The free endpoint allows roughly one image per 45 seconds per connection and can be at capacity. Wait and retry, or connect a key.</p></details>
       <details><summary>Why can't I add reference images?</summary><p>Only models that accept image input from your device show the reference gallery. Use Filters → “Upload from device”. Your saved references stay in the gallery either way.</p></details>
       <details><summary>Can my AI agent use this?</summary><p>There is no Pollen Studio server or API. Open Advanced → Copy as code → <b>Agent</b> for a short brief your agent can follow to call Pollinations directly, or use the curl, JavaScript and Python versions.</p></details>
-      <details><summary>How fresh is the model list?</summary><p>The app loads the live list from gen.pollinations.ai each visit. A snapshot is refreshed daily by a GitHub Action as a fallback.</p></details>
+      <details><summary>How fresh is the model list?</summary><p>The app loads the live list from gen.pollinations.ai each visit, refreshes it quietly when you come back after 30 minutes, and Models → <b>↻ Refresh</b> reloads it any time. The Models tab shows when it was last updated. The bundled snapshot is only a fallback for when the live list can't be reached.</p></details>
       <details><summary>Can it save straight into a folder on my computer?</summary><p>Yes, in Chrome or Edge on a computer: Storage → <b>Connect a folder</b>. New work is written there as files with a small .json note (prompt, model, seed, cost). After a reload the browser asks for permission again, so press <b>Reconnect</b>. Other browsers: use Export all.</p></details>
       <details><summary>How do I move my work to another device?</summary><p>Storage → Export all, then Restore from file on the other device.</p></details>
     </div>

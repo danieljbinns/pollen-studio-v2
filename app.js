@@ -31,10 +31,11 @@
   }
   function note(sel, text, kind) { const el = $(sel); if (!el) return; el.textContent = text || ''; el.className = 'note' + (kind ? ' ' + kind : ''); }
   function fetchJson(url, ms) { const c = new AbortController(); const t = setTimeout(() => c.abort(), ms || 12000); return fetch(url, { signal: c.signal }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).finally(() => clearTimeout(t)); }
-  function loadCatalog(kind) {
-    if (cat[kind]) return Promise.resolve(cat[kind]);
+  const catAt = {};
+  function loadCatalog(kind, force) {
+    if (cat[kind] && !force) return Promise.resolve(cat[kind]);
     const live = GEN + '/' + kind + '/models', snap = 'models-' + kind + '.json?v=9';
-    return fetchJson(live).catch(() => fetchJson(snap)).then((l) => { cat[kind] = (l || []).filter((m) => m && m.name && !(m.health && m.health.status === 'down')); return cat[kind]; });
+    return fetchJson(live).then((l) => { catAt[kind] = { at: Date.now(), source: 'live' }; return l; }, () => fetchJson(snap).then((l) => { catAt[kind] = { at: Date.now(), source: 'snapshot' }; return l; })).then((l) => { cat[kind] = (l || []).filter((m) => m && m.name && !(m.health && m.health.status === 'down')); return cat[kind]; });
   }
   function healthRank(m) { const h = m.health && m.health.status; return h === 'healthy' ? 1 : (!h || h === 'unknown') ? 2 : 3; }
   function sortFn(kind, priceOf) {
@@ -296,7 +297,8 @@
       const priceOf = moCat === 'text' ? textPrice : moCat === 'audio' ? (m) => Object.keys(m.pricing || {}).reduce((s, k) => s + (k === 'currency' ? 0 : num(m.pricing[k])), 0) : (m) => P.estimate(m).total;
       let rows = list.filter((m) => (!ps.value || m.publisher === ps.value) && (!$('#mo-free').checked || (!m.paid_only && moCat !== 'video')) && (!q || (m.name + ' ' + (m.title || '') + ' ' + (m.publisher || '') + ' ' + (m.description || '')).toLowerCase().includes(q)));
       rows.sort(sortFn($('#mo-sort').value, priceOf));
-      $('#mo-status').textContent = rows.length + ' of ' + list.length + ' models · live from gen.pollinations.ai/' + (moCat === 'video' ? 'image' : moCat) + '/models';
+      const info = (moCat === 'image' || moCat === 'video') ? P.modelsInfo() : (catAt[moCat] || {});
+      $('#mo-status').textContent = rows.length + ' of ' + list.length + ' models · ' + (info.source === 'snapshot' ? 'saved snapshot (live list unreachable)' : 'live from gen.pollinations.ai/' + (moCat === 'video' ? 'image' : moCat) + '/models') + (info.at ? ' · updated ' + ago(info.at) : '');
       $('#mo-list').innerHTML = rows.map((m) => {
         const est = (moCat === 'image' || moCat === 'video') ? ' · ' + esc(P.estimate(m).text) + ' each (default size)' : '';
         const caps = [].concat(m.capabilities || [], (m.input_modalities || []).map((x) => 'in: ' + x), (m.output_modalities || []).map((x) => 'out: ' + x), m.context_length ? ['context ' + Math.round(m.context_length / 1000) + 'K'] : [], m.max_reference_images ? ['≤ ' + m.max_reference_images + ' ref images'] : [], m.voices ? [m.voices.length + ' voices'] : []);
@@ -305,6 +307,23 @@
       $$('[data-use]').forEach((b) => b.addEventListener('click', () => useModel(b.dataset.use)));
     }, () => { $('#mo-status').textContent = 'Could not load the catalog. Check your connection.'; });
   }
+  // v2 (#15): keep the model lists fresh. Manual refresh on the Models tab, plus a quiet refresh when you come back after 30+ minutes.
+  const ago = (ts) => { const m = Math.round((Date.now() - ts) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : Math.round(m / 60) + ' h ago'; };
+  function refreshCatalogs(kinds) {
+    return Promise.all(kinds.map((k) => k === 'image' || k === 'video' ? P.refreshModels().catch(() => null) : loadCatalog(k, true).catch(() => null)));
+  }
+  $('#mo-refresh').addEventListener('click', () => {
+    $('#mo-status').textContent = 'Refreshing…';
+    refreshCatalogs([moCat]).then(() => renderModels());
+  });
+  const STALE = 30 * 60 * 1000;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    const i = P.modelsInfo(); const kinds = [];
+    if (i.at && Date.now() - i.at > STALE) kinds.push('image');
+    ['text', 'audio'].forEach((k) => { if (catAt[k] && Date.now() - catAt[k].at > STALE) kinds.push(k); });
+    if (kinds.length) refreshCatalogs(kinds).then(() => { if (currentTab === 'models') renderModels(); });
+  });
   function useModel(name) {
     if (moCat === 'image' || moCat === 'video') { showTab(moCat); P.selectModel(name); window.scrollTo({ top: 0 }); return; }
     if (moCat === 'text') { showTab('text'); initText().then(() => { $('#tx-quest').checked = false; fillTextModels(name); }); return; }

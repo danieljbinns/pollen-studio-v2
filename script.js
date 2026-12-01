@@ -266,6 +266,7 @@
     state.models = [classicModel()].concat(list);
     state.byId = {}; state.models.forEach(function (m) { state.byId[m.name] = m; });
     state.modelSource = source;
+    state.modelsAt = Date.now();
     renderPublishers(); renderFilters(); renderModelSelect();
     emit('models', state.models);
     selectModel(keep && state.byId[keep] && !(state.key && keep === CLASSIC_ID) ? keep : (state.key ? defaultKeyed() : CLASSIC_ID));
@@ -295,6 +296,10 @@
           setModelStatus('Could not load models. Only the free Classic model is available. Check your connection or ad blocker and reload.', true);
         });
       });
+  }
+  // v2: quiet refresh of the live list that keeps the current selection (used by the Models tab and the auto-refresh).
+  function refreshModels() {
+    return fetchJson(GEN + '/image/models', 12000).then(function (l) { applyModels(l, 'live'); return state.models.length - 1; });
   }
   function defaultKeyed() { return state.byId['tongyi-mai/z-image-turbo'] ? 'tongyi-mai/z-image-turbo' : CLASSIC_ID; }
   function groupOf(m) {
@@ -1091,7 +1096,7 @@
   window.PS = {
     on: on, emit: emit, esc: esc, fmt: fmt, mb: mb, GEN: GEN, uid: uid,
     getKey: function () { return state.key; }, setKey: setKey, maskedKey: maskedKey, connect: startConnect,
-    models: function () { return state.models; }, model: function () { return state.model; }, byId: function (n) { return state.byId[n]; },
+    models: function () { return state.models; }, refreshModels: refreshModels, modelsInfo: function () { return { source: state.modelSource || null, at: state.modelsAt || null }; }, model: function () { return state.model; }, byId: function (n) { return state.byId[n]; },
     estimate: function (m, v) { try { return estimate(m, v || defaultsFor(m)); } catch (e) { return { total: 0, text: '—', sub: '', rates: [] }; } },
     isClassic: isClassic, isVideo: isVideo, isQuestOk: isQuestOk, canUpload: canUpload, maxRefImages: maxRefImages,
     setForceType: function (t) { state.forceType = t; if (state.models.length) { renderFilters(); renderModelSelect(); } },
