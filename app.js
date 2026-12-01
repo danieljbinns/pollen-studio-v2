@@ -241,6 +241,7 @@
     S.setRemember(e.target.checked); renderStorage();
   });
   function renderStorage() {
+    if (window.PSFolder) window.PSFolder.render();
     $('#st-remember').checked = S.remember();
     S.usage().then((u) => {
       const tot = u.stores.reduce((s, x) => s + x.bytes, 0);

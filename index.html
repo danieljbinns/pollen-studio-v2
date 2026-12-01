@@ -25,6 +25,7 @@
   <script defer src="store.js?v=9"></script>
   <script defer src="script.js?v=9"></script>
   <script defer src="app.js?v=9"></script>
+  <script defer src="folder.js?v=10"></script>
 </head>
 <body>
   <header class="topbar">
@@ -269,6 +270,7 @@
       <label class="check big"><input type="checkbox" id="st-remember" checked /> Remember my work on this device <span class="muted small">(gallery, reference images, prompts and log in IndexedDB; off = this tab only)</span></label>
       <div id="st-usage" class="usage"></div>
       <div class="card" id="st-key"></div>
+      <div class="card" id="st-folder"></div>
       <div class="actions wrap">
         <button type="button" id="st-export" class="btn">⬇ Export all (JSON)</button>
         <button type="button" id="st-import" class="btn ghost">⬆ Restore from file</button>
@@ -316,6 +318,7 @@
       <details><summary>Why can't I add reference images?</summary><p>Only models that accept image input from your device show the reference gallery. Use Filters → “Upload from device”. Your saved references stay in the gallery either way.</p></details>
       <details><summary>Can my AI agent use this?</summary><p>There is no Pollen Studio server or API. Open Advanced → Copy as code → <b>Agent</b> for a short brief your agent can follow to call Pollinations directly, or use the curl, JavaScript and Python versions.</p></details>
       <details><summary>How fresh is the model list?</summary><p>The app loads the live list from gen.pollinations.ai each visit. A snapshot is refreshed daily by a GitHub Action as a fallback.</p></details>
+      <details><summary>Can it save straight into a folder on my computer?</summary><p>Yes, in Chrome or Edge on a computer: Storage → <b>Connect a folder</b>. New work is written there as files with a small .json note (prompt, model, seed, cost). After a reload the browser asks for permission again, so press <b>Reconnect</b>. Other browsers: use Export all.</p></details>
       <details><summary>How do I move my work to another device?</summary><p>Storage → Export all, then Restore from file on the other device.</p></details>
     </div>
   </section>
