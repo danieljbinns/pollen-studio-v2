@@ -26,6 +26,7 @@
   <script defer src="script.js?v=9"></script>
   <script defer src="app.js?v=9"></script>
   <script defer src="folder.js?v=10"></script>
+  <script defer src="tips.js?v=10"></script>
 </head>
 <body>
   <header class="topbar">
@@ -51,6 +52,7 @@
       <button type="button" id="btn-forget" class="btn small ghost" hidden>Forget key</button>
     </div>
   </header>
+  <div id="tipbar" class="tipbar" role="note" hidden><span aria-hidden="true">💡</span> <span id="tip-text"></span> <button type="button" id="tip-next" class="btn small ghost">Next tip</button> <button type="button" id="tip-hide" class="tip-x" aria-label="Hide tips" title="Hide tips">×</button></div>
 
   <form id="key-form" class="keybar" hidden autocomplete="off">
     <label for="key-input">Your Pollinations secret key</label>
@@ -303,6 +305,9 @@
         <li><b>Log:</b> the raw request and response of each call, with the cost from the usage headers. Your key is always masked.</li>
         <li><b>Storage:</b> see what is saved, delete it, export everything to a file, restore it, or wipe it all.</li>
       </ul>
+      <h3>Tips</h3>
+      <ul id="help-tips"></ul>
+      <p class="muted small">Hid the tip bar? <button type="button" id="help-tips-on" class="btn small ghost">Show tips again</button></p>
       <h3>Keyboard</h3>
       <p><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd> generates (Image/Video) or sends (Text). Paste an image anywhere on the Image tab to add it as a reference.</p>
     </div>

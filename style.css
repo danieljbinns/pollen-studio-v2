@@ -227,3 +227,9 @@ html,body{overflow-x:clip}
 .prose summary{cursor:pointer;font-weight:600}
 kbd{font:12px ui-monospace,monospace;padding:1px 5px;border:1px solid var(--line);border-radius:4px;background:var(--panel2)}
 .apps{max-width:900px;margin:8px auto!important;line-height:1.9}
+/* v2: tip bar */
+.tipbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:1280px;margin:12px auto 0;padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--desc);font-size:13px}
+.tipbar #tip-text{flex:1;min-width:200px}
+.tip-x{appearance:none;border:0;background:transparent;color:var(--muted);font-size:18px;line-height:1;cursor:pointer;padding:0 4px}
+.tip-x:hover{color:var(--text)}
+@media (max-width:860px){.tipbar{margin:10px 12px 0}}
