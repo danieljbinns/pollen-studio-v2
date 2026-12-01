@@ -82,7 +82,7 @@
     box.innerHTML = h + '<p id="fs-note" class="note"></p>';
     var b;
     if ((b = $('#fs-connect'))) b.addEventListener('click', function () {
-      window.showDirectoryPicker({ id: 'pollen-studio', mode: 'readwrite' }).then(function (d) { dir = d; return hSet(d).then(function () { return checkPerm(true); }); })
+      window.showDirectoryPicker({ id: 'pollen-studio', mode: 'readwrite' }).then(function (d) { dir = d; return hSet(d).catch(function () {}).then(function () { return checkPerm(true); }); }) // if the handle can't be kept, it still works for this visit
         .then(function () { if (S.prefs().folderAuto === undefined) S.setPref('folderAuto', true); render(); setNote('Folder connected. New work will be saved there.', 'ok'); }, function (e) { if (e && e.name !== 'AbortError') setNote('Could not open the folder: ' + e.message, 'err'); });
     });
     if ((b = $('#fs-reconnect'))) b.addEventListener('click', function () { checkPerm(true).then(render); });
