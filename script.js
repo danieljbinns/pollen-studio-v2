@@ -908,6 +908,8 @@
   function randomToken() { var b = crypto.getRandomValues(new Uint8Array(18)), s = ''; for (var i = 0; i < b.length; i++) s += ('0' + b[i].toString(16)).slice(-2); return s; }
   function authUrl(st) {
     var p = new URLSearchParams({ redirect_uri: location.origin + location.pathname, state: st, budget: '2', expiry: '1' });
+    var m = document.querySelector('meta[name="pollinations-app-key"]'), pk = m && m.content ? m.content.trim() : '';
+    if (/^pk_[A-Za-z0-9_\-]+$/.test(pk)) p.set('client_id', pk); // publishable App Key: consent-screen name + developer earnings
     return ENTER + '/authorize?' + p.toString();
   }
   function startConnect() {
